@@ -1,0 +1,39 @@
+services:
+  ollama:
+    image: ollama/ollama:0.40.21
+    container_name: ollama
+    restart: unless-stopped
+    gpus: all
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ./data/ollama:/root/.ollama
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "65536"
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_KV_CACHE_TYPE: "q8_0"
+      OLLAMA_KEEP_ALIVE: "-1"
+      OLLAMA_NO_CLOUD: "1"
+  hermes:
+    image: nousresearch/hermes-agent:v0.23.6
+    container_name: hermes
+    restart: unless-stopped
+    command: gateway run
+    depends_on:
+      - ollama
+    ports:
+      - "9119:9119"
+    volumes:
+      - ./data/hermes:/opt/data
+      - ./workspace:/opt/data/workspace
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      HERMES_DASHBOARD: "1"
+      HERMES_DASHBOARD_HOST: "0.0.0.0"
+      HERMES_DASHBOARD_BASIC_AUTH_USERNAME: "${HERMES_USERNAME}"
+      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: "${HERMES_PASSWORD}"
+    shm_size: 1gb

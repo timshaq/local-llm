@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
+auth.json
+
+# Runtime data, models and projects
+/data/
+/workspace/
+*.gguf
+*.safetensors
+*.db
+*.db-*
+*.sqlite*
+*.log
+
+# Development artifacts
+__pycache__/
+.venv/
+node_modules/
+.pytest_cache/
